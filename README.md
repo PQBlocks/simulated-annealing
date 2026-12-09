@@ -5,6 +5,8 @@
 [![CI](https://github.com/PQBlocks/simulated-annealing/actions/workflows/ci.yml/badge.svg)](https://github.com/PQBlocks/simulated-annealing/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-anneal-sa.svg)](https://pypi.org/project/pqblocks-anneal-sa/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/anneal-sa/)
 
 ---
 
@@ -33,6 +35,8 @@ Inspired by thermal annealing in statistical physics, the solver progressively c
 ```bash
 pip install pqblocks-anneal-sa
 ```
+
+Package & documentation: [PyPI (`pqblocks-anneal-sa`)](https://pypi.org/project/pqblocks-anneal-sa/) · [PQBlocks Docs](https://pqblocks.github.io/packages/anneal-sa/)
 
 ### Dependencies
 
