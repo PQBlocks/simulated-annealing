@@ -79,6 +79,42 @@ pqblocks-anneal-sa --j-matrix "[[0, 1], [1, 0]]" --h-vector "[0.5, -0.3]" --outp
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    IN["CLI (cli.main) / Python Caller (J, h, cooling_schedule, seed)"] --> API["solver.simulated_annealing"]
+    API --> VAL["validation.validate_inputs (N >= 2, symmetry, zero diag, |coeff| <= 1e12)"]
+    VAL --> AUTO["Auto-Parameter Engine (_derive_beta_0, _derive_beta_f, num_sweeps)"]
+    AUTO --> LOOP["Multi-Read Loop (read_seed = seed + read * 1000)"]
+    LOOP --> REF["reference._sa_reference (PCG64 PRNG, h_eff cache, geometric/linear/logarithmic)"]
+    REF --> OUT["Response Dict (samples, energies, num_occurrences, info)"]
+    KERN["kernel._sa_kernel (SplitMix64 + Xoroshiro128+ kernel module)"] -.->|"standalone kernel"| OUT
+```
+
+```mermaid
+sequenceDiagram
+    participant Caller as "CLI / Python Caller"
+    participant Solver as "solver.simulated_annealing"
+    participant Val as "validation.validate_inputs"
+    participant Ref as "reference._sa_reference"
+
+    Caller->>Solver: simulated_annealing(J, h, num_sweeps, num_reads, beta_0, beta_f, cooling_schedule, seed)
+    Solver->>Val: validate_inputs(h, J, num_sweeps, num_reads)
+    Val-->>Solver: J_validated, h_validated
+    opt beta_0 or beta_f omitted
+        Solver->>Solver: _derive_beta_0(h, J) & _derive_beta_f(J, h, beta_0)
+    end
+    loop read in range(num_reads)
+        Solver->>Ref: _sa_reference(J, h, num_sweeps, beta_0, beta_f, cooling_schedule, read_seed)
+        Ref->>Ref: init h_eff = J @ s + h, sweep random spin permutations, Metropolis update
+        Ref-->>Solver: sample, energy
+    end
+    Solver-->>Caller: dict (samples, energies, num_occurrences, info)
+```
+
+---
+
 ## Fair Benchmarking Disclaimer
 
 When benchmarking simulated annealing against exact or heuristic solvers (such as Google OR-Tools CP-SAT, D-Wave Neal, or OpenJij):
